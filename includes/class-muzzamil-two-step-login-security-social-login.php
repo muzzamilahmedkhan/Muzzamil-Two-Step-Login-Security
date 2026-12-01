@@ -373,7 +373,10 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 		$configs = $this->get_client_configs();
 
 		echo '<div class="wrap two-factor-by-z">';
-		echo '<h1>' . esc_html__( 'Social Login Settings', 'muzzamil-two-step-login-security' ) . '</h1>';
+		$this->core->render_brand_shell(
+			__( 'Social Login Settings', 'muzzamil-two-step-login-security' ),
+			__( 'Connect Google, Microsoft, or Facebook accounts as a one-click second factor for your users.', 'muzzamil-two-step-login-security' )
+		);
 		echo '<p>' . esc_html__( 'Configure your site’s own OAuth apps here. These credentials belong to this WordPress site; the plugin author does not provide shared provider credentials.', 'muzzamil-two-step-login-security' ) . '</p>';
 		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Important:', 'muzzamil-two-step-login-security' ) . '</strong> ' . esc_html__( 'A linked social account is an alternative sign-in method and does not ask for this plugin’s TOTP code. Use provider accounts protected by strong authentication, and only connect accounts that belong to the WordPress user.', 'muzzamil-two-step-login-security' ) . '</p></div>';
 		echo '<p>' . esc_html__( 'Create a Web application for each provider, add the exact callback URL shown below to its allowed redirect URIs, then enter the client ID and secret. The secret is encrypted in the WordPress database using the site’s authentication salt. Keep that salt backed up and keep this site on HTTPS.', 'muzzamil-two-step-login-security' ) . '</p>';
@@ -395,7 +398,8 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			$callback  = $this->callback_url( $provider );
 
 			echo '<section class="two-factor-by-z__panel two-factor-by-z__oauth-provider">';
-			echo '<h2>' . esc_html( $details['label'] ) . ' <span class="two-factor-by-z__oauth-status">' . esc_html( $status ) . '</span></h2>';
+			$status_class = $ready ? ' two-factor-by-z__oauth-status--enabled' : '';
+			echo '<h2><span class="two-factor-by-z__provider-mark two-factor-by-z__provider-mark--' . esc_attr( $provider ) . '">' . esc_html( $this->provider_mark( $provider ) ) . '</span>' . esc_html( $details['label'] ) . ' <span class="two-factor-by-z__oauth-status' . esc_attr( $status_class ) . '">' . esc_html( $status ) . '</span></h2>';
 			echo '<p><label for="two-factor-by-z-' . esc_attr( $provider ) . '-client-id"><strong>' . esc_html__( 'Client ID', 'muzzamil-two-step-login-security' ) . '</strong></label><br>';
 			echo '<input class="regular-text" type="text" id="two-factor-by-z-' . esc_attr( $provider ) . '-client-id" name="zfa_oauth[' . esc_attr( $provider ) . '][client_id]" value="' . esc_attr( $client_id ) . '" autocomplete="off"></p>';
 			echo '<p><label for="two-factor-by-z-' . esc_attr( $provider ) . '-client-secret"><strong>' . esc_html__( 'Client secret', 'muzzamil-two-step-login-security' ) . '</strong></label><br>';

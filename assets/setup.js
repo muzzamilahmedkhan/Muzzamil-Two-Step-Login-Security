@@ -1,6 +1,27 @@
 (function () {
 	'use strict';
 
+	// 0. Branded preloader — fade out once the page has loaded.
+	var preloader = document.getElementById('two-factor-by-z-preloader');
+	function hidePreloader() {
+		if (!preloader || preloader.classList.contains('is-done')) {
+			return;
+		}
+		preloader.classList.add('is-done');
+		setTimeout(function () {
+			if (preloader.parentNode) {
+				preloader.parentNode.removeChild(preloader);
+			}
+		}, 450);
+	}
+	if (document.readyState === 'complete') {
+		hidePreloader();
+	} else {
+		window.addEventListener('load', hidePreloader);
+	}
+	// Fallback: never trap the user behind the preloader.
+	setTimeout(hidePreloader, 3000);
+
 	// 1. QR code generator for authenticator app enrollment
 	var qrContainers = document.querySelectorAll('.two-factor-by-z__qr[data-otpauth]');
 	Array.prototype.forEach.call(qrContainers, function (container) {

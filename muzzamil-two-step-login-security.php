@@ -163,20 +163,22 @@ final class Muzzamil_Two_Step_Login_Security {
 			array(),
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION
 		);
-		if ( $account_page !== $hook ) {
-			return;
+
+		$setup_deps = array();
+		if ( $account_page === $hook ) {
+			wp_enqueue_script(
+				'muzzamil-two-step-qrcode',
+				MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/qrcode-generator.js',
+				array(),
+				'1.4.4',
+				true
+			);
+			$setup_deps[] = 'muzzamil-two-step-qrcode';
 		}
-		wp_enqueue_script(
-			'muzzamil-two-step-qrcode',
-			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/qrcode-generator.js',
-			array(),
-			'1.4.4',
-			true
-		);
 		wp_enqueue_script(
 			'muzzamil-two-step-setup',
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/setup.js',
-			array( 'muzzamil-two-step-qrcode' ),
+			$setup_deps,
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION,
 			true
 		);
@@ -212,8 +214,10 @@ final class Muzzamil_Two_Step_Login_Security {
 		}
 
 		echo '<div class="wrap two-factor-by-z">';
-		echo '<h1>' . esc_html__( 'Muzzamil Two-Step Login Security', 'muzzamil-two-step-login-security' ) . '</h1>';
-		echo '<p class="description">' . esc_html__( 'Protect your WordPress account with two-factor authentication.', 'muzzamil-two-step-login-security' ) . '</p>';
+		$this->render_brand_shell(
+			__( 'Muzzamil Two-Step Login Security', 'muzzamil-two-step-login-security' ),
+			__( 'Protect your WordPress account with two-factor authentication.', 'muzzamil-two-step-login-security' )
+		);
 
 		$this->render_notice( $notice );
 
@@ -248,6 +252,36 @@ final class Muzzamil_Two_Step_Login_Security {
 		}
 
 		echo '</div>';
+	}
+
+	/**
+	 * Render the branded hero, watermark, and preloader shared by admin screens.
+	 *
+	 * @param string $title   Page title.
+	 * @param string $tagline Short descriptive line under the title.
+	 */
+	public function render_brand_shell( $title, $tagline ) {
+		$photo_url = MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/owner-photo.webp';
+
+		echo '<div class="two-factor-by-z-preloader" id="two-factor-by-z-preloader" aria-hidden="true">';
+		echo '<div class="two-factor-by-z-preloader__inner">';
+		echo '<img src="' . esc_url( $photo_url ) . '" alt="">';
+		echo '<div class="two-factor-by-z-preloader__ring"></div>';
+		/* translators: %s: Plugin name */
+		echo '<span>' . esc_html( sprintf( __( 'Loading %s', 'muzzamil-two-step-login-security' ), $title ) ) . '</span>';
+		echo '</div>';
+		echo '</div>';
+
+		echo '<div class="two-factor-by-z-watermark" aria-hidden="true"></div>';
+
+		echo '<header class="two-factor-by-z-hero">';
+		echo '<div class="two-factor-by-z-hero__logo"><img src="' . esc_url( $photo_url ) . '" alt=""></div>';
+		echo '<div class="two-factor-by-z-hero__text">';
+		echo '<h1>' . esc_html( $title ) . '</h1>';
+		echo '<p>' . esc_html( $tagline ) . '</p>';
+		echo '</div>';
+		echo '<span class="two-factor-by-z-hero__credit">' . esc_html__( 'Secured by Muzzamil Ahmed Khan', 'muzzamil-two-step-login-security' ) . '</span>';
+		echo '</header>';
 	}
 
 	/**
