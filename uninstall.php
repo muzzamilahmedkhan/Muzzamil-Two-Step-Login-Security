@@ -4,6 +4,8 @@
  *
  * Removes the plugin's options, per-user metadata, and transients so no
  * two-step secrets or OAuth credentials remain in the database.
+ *
+ * @package Muzzamil_Two_Step_Login_Security
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
@@ -41,7 +43,7 @@ $transient_prefixes = array(
 );
 
 foreach ( $transient_prefixes as $prefix ) {
-	$pattern = $wpdb->esc_like( '_transient_' . $prefix ) . '%';
+	$pattern         = $wpdb->esc_like( '_transient_' . $prefix ) . '%';
 	$timeout_pattern = $wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%';
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Wildcard transient cleanup has no core API.
 	$wpdb->query(

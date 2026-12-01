@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<ruleset name="Muzzamil Two-Step Login Security">
+	<description>WordPress Coding Standards ruleset for Muzzamil Two-Step Login Security.</description>
+
+	<file>.</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/languages/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg value="p"/>
+
+	<rule ref="WordPress">
+		<!-- The main plugin file must be named after the plugin slug, not the class. -->
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName">
+			<include-pattern>muzzamil-two-step-login-security\.php$</include-pattern>
+		</exclude>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="muzzamil-two-step-login-security"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

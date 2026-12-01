@@ -12,6 +12,8 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: muzzamil-two-step-login-security
  * Domain Path: /languages
+ *
+ * @package Muzzamil_Two_Step_Login_Security
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,14 +33,14 @@ define( 'MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL', plugin_dir_url( __FILE__ ) );
  * unused recovery code on the standard wp-login.php password form.
  */
 final class Muzzamil_Two_Step_Login_Security {
-	const META_SECRET        = '_two_factor_by_z_secret';
-	const META_PENDING       = '_two_factor_by_z_pending';
-	const META_PENDING_EXPIRY = '_two_factor_by_z_pending_expiry';
-	const META_LAST_STEP     = '_two_factor_by_z_last_step';
-	const META_RECOVERY      = '_two_factor_by_z_recovery_hashes';
-	const MENU_SLUG                 = 'muzzamil-two-step-login-security';
-	const RECOVERY_FLASH_PREFIX     = 'muzzamil_two_step_recovery_';
-	const NOTICE_FLASH_PREFIX       = 'muzzamil_two_step_notice_';
+	const META_SECRET                = '_two_factor_by_z_secret';
+	const META_PENDING               = '_two_factor_by_z_pending';
+	const META_PENDING_EXPIRY        = '_two_factor_by_z_pending_expiry';
+	const META_LAST_STEP             = '_two_factor_by_z_last_step';
+	const META_RECOVERY              = '_two_factor_by_z_recovery_hashes';
+	const MENU_SLUG                  = 'muzzamil-two-step-login-security';
+	const RECOVERY_FLASH_PREFIX      = 'muzzamil_two_step_recovery_';
+	const NOTICE_FLASH_PREFIX        = 'muzzamil_two_step_notice_';
 	const SETUP_SUCCESS_FLASH_PREFIX = 'muzzamil_two_step_setup_success_';
 
 	/**
@@ -150,7 +152,7 @@ final class Muzzamil_Two_Step_Login_Security {
 	 */
 	public function enqueue_admin_assets( $hook ) {
 		$account_page = 'toplevel_page_' . self::MENU_SLUG;
-		$social_page = self::MENU_SLUG . '_page_muzzamil-two-step-social-login';
+		$social_page  = self::MENU_SLUG . '_page_muzzamil-two-step-social-login';
 		if ( ! in_array( $hook, array( $account_page, $social_page ), true ) ) {
 			return;
 		}
@@ -188,10 +190,10 @@ final class Muzzamil_Two_Step_Login_Security {
 			wp_die( esc_html__( 'You are not allowed to view this page.', 'muzzamil-two-step-login-security' ) );
 		}
 
-		$user_id = get_current_user_id();
-		$secret  = get_user_meta( $user_id, self::META_SECRET, true );
-		$has_secret = metadata_exists( 'user', $user_id, self::META_SECRET );
-		$totp_enabled = $has_secret && is_array( $secret ) && ! empty( $secret );
+		$user_id          = get_current_user_id();
+		$secret           = get_user_meta( $user_id, self::META_SECRET, true );
+		$has_secret       = metadata_exists( 'user', $user_id, self::META_SECRET );
+		$totp_enabled     = $has_secret && is_array( $secret ) && ! empty( $secret );
 		$linked_providers = $this->social_login ? $this->social_login->get_user_linked_providers( $user_id ) : array();
 		$enabled          = $totp_enabled || ! empty( $linked_providers );
 
@@ -254,8 +256,8 @@ final class Muzzamil_Two_Step_Login_Security {
 	 * @param string $provider Provider key.
 	 */
 	private function render_relogin_modal( $provider ) {
-		$providers = $this->social_login ? $this->social_login->providers() : array();
-		$label = isset( $providers[ $provider ]['label'] ) ? $providers[ $provider ]['label'] : ucfirst( $provider );
+		$providers   = $this->social_login ? $this->social_login->providers() : array();
+		$label       = isset( $providers[ $provider ]['label'] ) ? $providers[ $provider ]['label'] : ucfirst( $provider );
 		$relogin_url = wp_nonce_url(
 			admin_url( 'admin-post.php?action=muzzamil_two_step_relogin_redirect&provider=' . rawurlencode( $provider ) ),
 			'muzzamil_two_step_relogin'
@@ -289,13 +291,13 @@ final class Muzzamil_Two_Step_Login_Security {
 	 */
 	private function render_notice( $notice ) {
 		$messages = array(
-			'disabled'      => array( 'success', __( 'Two-factor authentication has been disabled for this account.', 'muzzamil-two-step-login-security' ) ),
-			'recovery'      => array( 'success', __( 'New recovery codes were created. The previous codes no longer work.', 'muzzamil-two-step-login-security' ) ),
+			'disabled'        => array( 'success', __( 'Two-factor authentication has been disabled for this account.', 'muzzamil-two-step-login-security' ) ),
+			'recovery'        => array( 'success', __( 'New recovery codes were created. The previous codes no longer work.', 'muzzamil-two-step-login-security' ) ),
 			'pending-expired' => array( 'error', __( 'That setup session expired. Start setup again to get a new QR code.', 'muzzamil-two-step-login-security' ) ),
-			'invalid-code'  => array( 'error', __( 'The code was not accepted. Check your authenticator app and try again.', 'muzzamil-two-step-login-security' ) ),
-			'credentials'   => array( 'error', __( 'The password or verification code was not accepted.', 'muzzamil-two-step-login-security' ) ),
-			'encryption'    => array( 'error', __( 'The secret could not be stored securely. Check that PHP OpenSSL is available, then try again.', 'muzzamil-two-step-login-security' ) ),
-			'error'         => array( 'error', __( 'The request could not be completed. Please try again.', 'muzzamil-two-step-login-security' ) ),
+			'invalid-code'    => array( 'error', __( 'The code was not accepted. Check your authenticator app and try again.', 'muzzamil-two-step-login-security' ) ),
+			'credentials'     => array( 'error', __( 'The password or verification code was not accepted.', 'muzzamil-two-step-login-security' ) ),
+			'encryption'      => array( 'error', __( 'The secret could not be stored securely. Check that PHP OpenSSL is available, then try again.', 'muzzamil-two-step-login-security' ) ),
+			'error'           => array( 'error', __( 'The request could not be completed. Please try again.', 'muzzamil-two-step-login-security' ) ),
 		);
 
 		if ( ! isset( $messages[ $notice ] ) ) {
@@ -313,11 +315,11 @@ final class Muzzamil_Two_Step_Login_Security {
 	 */
 	private function render_enrollment_settings( $user_id ) {
 		$providers = $this->social_login ? $this->social_login->providers() : array();
-		$is_admin = current_user_can( 'manage_options' );
+		$is_admin  = current_user_can( 'manage_options' );
 
 		echo '<div class="two-factor-by-z-setup-options">';
 
-		// OPTION 1: Automatic Setup (Recommended)
+		// OPTION 1: Automatic Setup (Recommended).
 		echo '<section class="two-factor-by-z__panel two-factor-by-z__panel--recommended">';
 		echo '<div class="two-factor-by-z__badge">' . esc_html__( 'RECOMMENDED', 'muzzamil-two-step-login-security' ) . '</div>';
 		echo '<h2>' . esc_html__( 'Automatic Setup (One-Click)', 'muzzamil-two-step-login-security' ) . '</h2>';
@@ -327,7 +329,7 @@ final class Muzzamil_Two_Step_Login_Security {
 		foreach ( $providers as $provider_key => $details ) {
 			/* translators: %s: Provider name */
 			$label = sprintf( __( 'Setup with %s', 'muzzamil-two-step-login-security' ), $details['label'] );
-			$mark = $this->social_login ? $this->social_login->provider_mark( $provider_key ) : substr( $details['label'], 0, 1 );
+			$mark  = $this->social_login ? $this->social_login->provider_mark( $provider_key ) : substr( $details['label'], 0, 1 );
 
 			$setup_url = wp_nonce_url(
 				admin_url( 'admin-post.php?action=muzzamil_two_step_oauth_setup_start&provider=' . rawurlencode( $provider_key ) ),
@@ -341,7 +343,7 @@ final class Muzzamil_Two_Step_Login_Security {
 		echo '</div>';
 		echo '</section>';
 
-		// OPTION 2: Manual Setup (Authenticator App)
+		// OPTION 2: Manual Setup (Authenticator App).
 		echo '<section class="two-factor-by-z__panel two-factor-by-z__panel--manual">';
 		echo '<h2>' . esc_html__( 'Manual Setup (Authenticator App)', 'muzzamil-two-step-login-security' ) . '</h2>';
 		echo '<p class="description">' . esc_html__( 'Scan a QR code using Google Authenticator, Microsoft Authenticator, Authy, or any TOTP app and enter a six-digit code.', 'muzzamil-two-step-login-security' ) . '</p>';
@@ -460,6 +462,8 @@ final class Muzzamil_Two_Step_Login_Security {
 
 	/**
 	 * Render credential fields used for sensitive account changes.
+	 *
+	 * @param string $form_suffix Form suffix used to build unique field IDs.
 	 */
 	private function render_sensitive_fields( $form_suffix ) {
 		$password_id = 'two-factor-by-z-' . sanitize_key( $form_suffix ) . '-password';
@@ -628,6 +632,7 @@ final class Muzzamil_Two_Step_Login_Security {
 		echo '<p class="description">' . esc_html__( 'Only required for accounts that have enabled Muzzamil Two-Step Security.', 'muzzamil-two-step-login-security' ) . '</p>';
 	}
 
+	// phpcs:disable Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $password is required by the wp_authenticate_user filter signature.
 	/**
 	 * Enforce a second factor after WordPress has checked the password.
 	 *
@@ -643,8 +648,8 @@ final class Muzzamil_Two_Step_Login_Security {
 		$stored_secret = get_user_meta( $user->ID, self::META_SECRET, true );
 		if ( ! metadata_exists( 'user', $user->ID, self::META_SECRET ) ) {
 			if ( $this->social_login && $this->social_login->has_linked_provider( $user->ID ) ) {
-				$linked = $this->social_login->get_user_linked_providers( $user->ID );
-				$names = array();
+				$linked    = $this->social_login->get_user_linked_providers( $user->ID );
+				$names     = array();
 				$providers = $this->social_login->providers();
 				foreach ( $linked as $p ) {
 					$names[] = isset( $providers[ $p ]['label'] ) ? $providers[ $p ]['label'] : ucfirst( $p );
@@ -703,6 +708,7 @@ final class Muzzamil_Two_Step_Login_Security {
 		$this->clear_failed_attempts( $user->ID );
 		return $user;
 	}
+	// phpcs:enable Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 
 	/**
 	 * Explain why the login form has a code field after setup.
@@ -771,8 +777,8 @@ final class Muzzamil_Two_Step_Login_Security {
 	/**
 	 * Verify and consume either a new TOTP step or one unused recovery code.
 	 *
-	 * @param int   $user_id User ID.
-	 * @param array $stored_secret Encrypted secret.
+	 * @param int    $user_id User ID.
+	 * @param array  $stored_secret Encrypted secret.
 	 * @param string $code Submitted code.
 	 * @return bool
 	 */
@@ -785,7 +791,7 @@ final class Muzzamil_Two_Step_Login_Security {
 		$step = $this->matching_totp_step( $secret, $code, time() );
 		if ( false !== $step ) {
 			$stored_last_step = get_user_meta( $user_id, self::META_LAST_STEP, true );
-			$last_step = (int) $stored_last_step;
+			$last_step        = (int) $stored_last_step;
 			if ( $step <= $last_step ) {
 				return false;
 			}
@@ -949,12 +955,14 @@ final class Muzzamil_Two_Step_Login_Security {
 			return false;
 		}
 
+		// phpcs:disable WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Base64 only encodes the AES-GCM encrypted blob for user-meta storage; it is not used to hide code.
 		return array(
 			'v'     => 1,
 			'nonce' => base64_encode( $nonce ),
 			'tag'   => base64_encode( $tag ),
 			'data'  => base64_encode( $ciphertext ),
 		);
+		// phpcs:enable WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
 	/**
@@ -973,9 +981,11 @@ final class Muzzamil_Two_Step_Login_Security {
 			}
 		}
 
+		// phpcs:disable WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decodes the AES-GCM encrypted blob read back from user meta.
 		$nonce      = base64_decode( $stored['nonce'], true );
 		$tag        = base64_decode( $stored['tag'], true );
 		$ciphertext = base64_decode( $stored['data'], true );
+		// phpcs:enable WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
 		if ( false === $nonce || false === $tag || false === $ciphertext || 12 !== strlen( $nonce ) || 16 !== strlen( $tag ) ) {
 			return false;
 		}
@@ -1183,14 +1193,15 @@ final class Muzzamil_Two_Step_Login_Security {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown';
 		return 'muzzamil_two_step_attempt_' . substr( hash_hmac( 'sha256', $user_id . '|' . $ip, wp_salt( 'auth' ) ), 0, 32 );
 	}
+
+	/**
+	 * Set a transient on activation to trigger redirect to the plugin settings page.
+	 */
+	public static function activate() {
+		set_transient( 'muzzamil_two_step_activation_redirect', true, 60 );
+	}
 }
 
 new Muzzamil_Two_Step_Login_Security();
 
-register_activation_hook( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_FILE, 'muzzamil_two_step_activate' );
-/**
- * Set a transient on activation to trigger redirect to the plugin settings page.
- */
-function muzzamil_two_step_activate() {
-	set_transient( 'muzzamil_two_step_activation_redirect', true, 60 );
-}
+register_activation_hook( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_FILE, array( 'Muzzamil_Two_Step_Login_Security', 'activate' ) );

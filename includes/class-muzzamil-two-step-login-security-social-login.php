@@ -1,6 +1,8 @@
 <?php
 /**
  * Social login and identity linking for Muzzamil Two-Step Login Security.
+ *
+ * @package Muzzamil_Two_Step_Login_Security
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,11 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Email addresses are never used to discover or link WordPress accounts.
  */
 final class Muzzamil_Two_Step_Login_Security_Social_Login {
-	const CLIENT_OPTION                  = 'muzzamil_two_step_oauth_clients';
-	const ADMIN_MENU_SLUG                = 'muzzamil-two-step-social-login';
-	const STATE_PREFIX                   = 'muzzamil_two_step_oauth_state_';
-	const SOCIAL_NOTICE_FLASH_PREFIX     = 'muzzamil_two_step_social_notice_';
-	const OAUTH_NOTICE_FLASH_PREFIX      = 'muzzamil_two_step_oauth_notice_';
+	const CLIENT_OPTION                   = 'muzzamil_two_step_oauth_clients';
+	const ADMIN_MENU_SLUG                 = 'muzzamil-two-step-social-login';
+	const STATE_PREFIX                    = 'muzzamil_two_step_oauth_state_';
+	const SOCIAL_NOTICE_FLASH_PREFIX      = 'muzzamil_two_step_social_notice_';
+	const OAUTH_NOTICE_FLASH_PREFIX       = 'muzzamil_two_step_oauth_notice_';
 	const CONFIGURE_PROVIDER_FLASH_PREFIX = 'muzzamil_two_step_cfg_provider_';
 
 	/**
@@ -57,7 +59,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 */
 	public function providers() {
 		return array(
-			'google' => array(
+			'google'    => array(
 				'label'             => 'Google',
 				'authorization_url' => 'https://accounts.google.com/o/oauth2/v2/auth',
 				'token_url'         => 'https://oauth2.googleapis.com/token',
@@ -79,7 +81,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 				'prompt'            => 'select_account',
 				'credentials_url'   => 'https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade',
 			),
-			'facebook' => array(
+			'facebook'  => array(
 				'label'             => 'Facebook',
 				'authorization_url' => 'https://www.facebook.com/v26.0/dialog/oauth',
 				'token_url'         => 'https://graph.facebook.com/v26.0/oauth/access_token',
@@ -216,7 +218,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_zfa_nonce'] ) ), 'muzzamil_two_step_login_notice' )
 			&& '1' === sanitize_text_field( wp_unslash( $_GET['zfa_relogin'] ) ) ) {
 			$relogin_provider = sanitize_key( wp_unslash( $_GET['provider'] ) );
-			$details = isset( $providers[ $relogin_provider ] ) ? $providers[ $relogin_provider ] : false;
+			$details          = isset( $providers[ $relogin_provider ] ) ? $providers[ $relogin_provider ] : false;
 			if ( $details ) {
 				$url = add_query_arg(
 					array(
@@ -277,8 +279,8 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 * Show provider connection controls on the current account's settings page.
 	 */
 	public function render_account_settings() {
-		$user_id   = get_current_user_id();
-		$providers = $this->providers();
+		$user_id    = get_current_user_id();
+		$providers  = $this->providers();
 		$notice_val = get_transient( self::SOCIAL_NOTICE_FLASH_PREFIX . $user_id );
 		$notice     = is_string( $notice_val ) ? sanitize_key( $notice_val ) : '';
 		if ( false !== $notice_val ) {
@@ -347,13 +349,13 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			delete_transient( self::OAUTH_NOTICE_FLASH_PREFIX . $user_id );
 		}
 		$notice_messages = array(
-			'saved'       => array( 'success', __( 'Provider settings saved.', 'muzzamil-two-step-login-security' ) ),
-			'incomplete'  => array( 'error', __( 'Enter both a client ID and client secret for each provider you configure.', 'muzzamil-two-step-login-security' ) ),
-			'encryption'  => array( 'error', __( 'The provider secret could not be encrypted. Check that PHP OpenSSL supports AES-256-GCM.', 'muzzamil-two-step-login-security' ) ),
-			'error'       => array( 'error', __( 'Provider settings could not be saved.', 'muzzamil-two-step-login-security' ) ),
+			'saved'      => array( 'success', __( 'Provider settings saved.', 'muzzamil-two-step-login-security' ) ),
+			'incomplete' => array( 'error', __( 'Enter both a client ID and client secret for each provider you configure.', 'muzzamil-two-step-login-security' ) ),
+			'encryption' => array( 'error', __( 'The provider secret could not be encrypted. Check that PHP OpenSSL supports AES-256-GCM.', 'muzzamil-two-step-login-security' ) ),
+			'error'      => array( 'error', __( 'Provider settings could not be saved.', 'muzzamil-two-step-login-security' ) ),
 		);
-		$cfg_val     = get_transient( self::CONFIGURE_PROVIDER_FLASH_PREFIX . $user_id );
-		$configuring = is_string( $cfg_val ) ? sanitize_key( $cfg_val ) : '';
+		$cfg_val         = get_transient( self::CONFIGURE_PROVIDER_FLASH_PREFIX . $user_id );
+		$configuring     = is_string( $cfg_val ) ? sanitize_key( $cfg_val ) : '';
 		if ( false !== $cfg_val ) {
 			delete_transient( self::CONFIGURE_PROVIDER_FLASH_PREFIX . $user_id );
 		}
@@ -386,11 +388,11 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 		wp_nonce_field( 'muzzamil_two_step_save_oauth' );
 
 		foreach ( $this->providers() as $provider => $details ) {
-			$existing = isset( $configs[ $provider ] ) && is_array( $configs[ $provider ] ) ? $configs[ $provider ] : array();
+			$existing  = isset( $configs[ $provider ] ) && is_array( $configs[ $provider ] ) ? $configs[ $provider ] : array();
 			$client_id = isset( $existing['client_id'] ) && is_string( $existing['client_id'] ) ? $existing['client_id'] : '';
-			$ready = (bool) $this->get_provider_credentials( $provider );
-			$status = $ready ? __( 'Enabled', 'muzzamil-two-step-login-security' ) : __( 'Not enabled', 'muzzamil-two-step-login-security' );
-			$callback = $this->callback_url( $provider );
+			$ready     = (bool) $this->get_provider_credentials( $provider );
+			$status    = $ready ? __( 'Enabled', 'muzzamil-two-step-login-security' ) : __( 'Not enabled', 'muzzamil-two-step-login-security' );
+			$callback  = $this->callback_url( $provider );
 
 			echo '<section class="two-factor-by-z__panel two-factor-by-z__oauth-provider">';
 			echo '<h2>' . esc_html( $details['label'] ) . ' <span class="two-factor-by-z__oauth-status">' . esc_html( $status ) . '</span></h2>';
@@ -401,10 +403,12 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			echo '<span class="description">' . esc_html__( 'Leave blank to keep the saved secret.', 'muzzamil-two-step-login-security' ) . '</span></p>';
 			echo '<p class="description">';
 			/* translators: %s: Provider console name */
+			$credentials_label = __( 'Need credentials? Open the %s developer console to create an OAuth app and copy the Client ID and Client Secret.', 'muzzamil-two-step-login-security' );
+			$credentials_text  = sprintf( $credentials_label, $details['label'] );
 			printf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
 				esc_url( $details['credentials_url'] ),
-				esc_html( sprintf( __( 'Need credentials? Open the %s developer console to create an OAuth app and copy the Client ID and Client Secret.', 'muzzamil-two-step-login-security' ), $details['label'] ) )
+				esc_html( $credentials_text )
 			);
 			echo '</p>';
 			echo '<p><strong>' . esc_html__( 'Authorized redirect URI', 'muzzamil-two-step-login-security' ) . '</strong><br><code class="two-factor-by-z__callback">' . esc_html( $callback ) . '</code></p>';
@@ -439,7 +443,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 				continue;
 			}
 
-			$entry = isset( $submitted[ $provider ] ) && is_array( $submitted[ $provider ] ) ? $submitted[ $provider ] : array();
+			$entry     = isset( $submitted[ $provider ] ) && is_array( $submitted[ $provider ] ) ? $submitted[ $provider ] : array();
 			$client_id = isset( $entry['client_id'] ) && is_string( $entry['client_id'] )
 				? sanitize_text_field( $entry['client_id'] )
 				: '';
@@ -451,7 +455,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 				|| preg_match( '/[\x00-\x1f\x7f]/', $client_id . $client_secret ) ) {
 				$this->redirect_to_oauth_settings( 'error' );
 			}
-			$existing = isset( $configs[ $provider ] ) && is_array( $configs[ $provider ] ) ? $configs[ $provider ] : array();
+			$existing     = isset( $configs[ $provider ] ) && is_array( $configs[ $provider ] ) ? $configs[ $provider ] : array();
 			$saved_secret = isset( $existing['client_secret'] ) && is_array( $existing['client_secret'] )
 				? $existing['client_secret']
 				: false;
@@ -521,7 +525,10 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			wp_die(
 				esc_html__( 'This sign-in method has not been configured by the site administrator yet. Please contact your administrator or use the Manual Setup option.', 'muzzamil-two-step-login-security' ),
 				esc_html__( 'Provider Not Configured', 'muzzamil-two-step-login-security' ),
-				array( 'response' => 503, 'back_link' => true )
+				array(
+					'response'  => 503,
+					'back_link' => true,
+				)
 			);
 		}
 
@@ -632,7 +639,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 
 		$this->clear_state_cookie( $state );
 		$transient_key = $this->state_transient_key( $state );
-		$flow = get_transient( $transient_key );
+		$flow          = get_transient( $transient_key );
 		delete_transient( $transient_key );
 		if ( ! is_array( $flow ) || empty( $flow['provider'] ) || $flow['provider'] !== $provider || empty( $flow['mode'] ) ) {
 			$this->render_oauth_result(
@@ -649,7 +656,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			);
 		}
 
-		if ( ( 'link' === $flow['mode'] || 'setup' === $flow['mode'] ) && ( ! is_user_logged_in() || (int) $flow['user_id'] !== get_current_user_id() ) ) {
+		if ( ( 'link' === $flow['mode'] || 'setup' === $flow['mode'] ) && ( ! is_user_logged_in() || get_current_user_id() !== (int) $flow['user_id'] ) ) {
 			if ( ! empty( $flow['user_id'] ) ) {
 				set_transient( Muzzamil_Two_Step_Login_Security::NOTICE_FLASH_PREFIX . (int) $flow['user_id'], 'error', 2 * MINUTE_IN_SECONDS );
 			}
@@ -829,7 +836,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			$message .= '<p class="message notice notice-info">' . esc_html( sprintf( __( 'Two-factor setup: Click "Log in with %s" below to complete verification.', 'muzzamil-two-step-login-security' ), $label ) ) . '</p>';
 		}
 
-		$error = isset( $_GET['zfa_oauth_error'] ) ? sanitize_key( wp_unslash( $_GET['zfa_oauth_error'] ) ) : '';
+		$error    = isset( $_GET['zfa_oauth_error'] ) ? sanitize_key( wp_unslash( $_GET['zfa_oauth_error'] ) ) : '';
 		$messages = array(
 			'unavailable'  => __( 'That social sign-in provider is not configured on this site.', 'muzzamil-two-step-login-security' ),
 			'unlinked'     => __( 'This social account is not connected to a WordPress user. Sign in normally, then connect it from Muzzamil Two-Step Login Security settings.', 'muzzamil-two-step-login-security' ),
@@ -902,7 +909,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 */
 	private function begin_provider_flow( $provider, $mode, $user_id ) {
 		$details = isset( $this->providers()[ $provider ] ) ? $this->providers()[ $provider ] : false;
-		$client = $this->get_provider_credentials( $provider );
+		$client  = $this->get_provider_credentials( $provider );
 		if ( ! $details || ! $client || ! $this->core->encryption_available() ) {
 			if ( 'link' === $mode || 'setup' === $mode ) {
 				$this->redirect_to_account_notice( 'error' );
@@ -911,7 +918,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 		}
 
 		try {
-			$state = bin2hex( random_bytes( 32 ) );
+			$state    = bin2hex( random_bytes( 32 ) );
 			$verifier = $this->base64url_encode( random_bytes( 32 ) );
 		} catch ( Exception $exception ) {
 			if ( 'link' === $mode || 'setup' === $mode ) {
@@ -944,7 +951,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 		);
 
 		if ( $details['pkce'] ) {
-			$params['code_challenge'] = $this->base64url_encode( hash( 'sha256', $verifier, true ) );
+			$params['code_challenge']        = $this->base64url_encode( hash( 'sha256', $verifier, true ) );
 			$params['code_challenge_method'] = 'S256';
 		}
 		if ( '' !== $details['prompt'] ) {
@@ -970,7 +977,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 */
 	private function fetch_provider_subject( $provider, $code, $flow ) {
 		$details = $this->providers()[ $provider ];
-		$client = $this->get_provider_credentials( $provider );
+		$client  = $this->get_provider_credentials( $provider );
 		if ( ! $client || empty( $flow['code_verifier'] ) ) {
 			return false;
 		}
@@ -1001,7 +1008,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			return false;
 		}
 
-		$profile = wp_remote_get(
+		$profile      = wp_remote_get(
 			$details['userinfo_url'],
 			array(
 				'timeout'     => 15,
@@ -1013,7 +1020,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			)
 		);
 		$profile_data = $this->decode_successful_response( $profile );
-		$field = $details['subject_field'];
+		$field        = $details['subject_field'];
 		if ( ! is_array( $profile_data ) || ! isset( $profile_data[ $field ] ) || ! is_scalar( $profile_data[ $field ] ) ) {
 			return false;
 		}
@@ -1047,9 +1054,9 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 * @param int    $user_id Current WordPress user ID.
 	 */
 	private function complete_account_link( $provider, $subject, $user_id ) {
-		$meta_key = $this->subject_meta_key( $provider );
+		$meta_key        = $this->subject_meta_key( $provider );
 		$current_subject = get_user_meta( $user_id, $meta_key, true );
-		$matches = $this->find_users_for_subject( $provider, $subject );
+		$matches         = $this->find_users_for_subject( $provider, $subject );
 
 		if ( ( is_string( $current_subject ) && '' !== $current_subject && $current_subject !== $subject )
 			|| ( ! empty( $matches ) && ( 1 !== count( $matches ) || (int) $matches[0] !== $user_id ) ) ) {
@@ -1116,10 +1123,10 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 */
 	public function get_provider_credentials( $provider ) {
 		$provider_upper = strtoupper( sanitize_key( $provider ) );
-		$const_id = 'MUZZAMIL_' . $provider_upper . '_CLIENT_ID';
-		$const_secret = 'MUZZAMIL_' . $provider_upper . '_CLIENT_SECRET';
+		$const_id       = 'MUZZAMIL_' . $provider_upper . '_CLIENT_ID';
+		$const_secret   = 'MUZZAMIL_' . $provider_upper . '_CLIENT_SECRET';
 		if ( ! ( defined( $const_id ) && defined( $const_secret ) ) ) {
-			$const_id = 'ZFA_' . $provider_upper . '_CLIENT_ID';
+			$const_id     = 'ZFA_' . $provider_upper . '_CLIENT_ID';
 			$const_secret = 'ZFA_' . $provider_upper . '_CLIENT_SECRET';
 		}
 
@@ -1204,8 +1211,8 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 * @return bool Whether the HttpOnly cookie was set.
 	 */
 	private function set_state_cookie( $state ) {
-		$name = $this->state_cookie_name( $state );
-		$path = defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ? COOKIEPATH : '/';
+		$name   = $this->state_cookie_name( $state );
+		$path   = defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ? COOKIEPATH : '/';
 		$domain = defined( 'COOKIE_DOMAIN' ) && is_string( COOKIE_DOMAIN ) ? COOKIE_DOMAIN : '';
 		return setcookie(
 			$name,
@@ -1244,8 +1251,8 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 * @param string $state OAuth state.
 	 */
 	private function clear_state_cookie( $state ) {
-		$name = $this->state_cookie_name( $state );
-		$path = defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ? COOKIEPATH : '/';
+		$name   = $this->state_cookie_name( $state );
+		$path   = defined( 'COOKIEPATH' ) && is_string( COOKIEPATH ) && '' !== COOKIEPATH ? COOKIEPATH : '/';
 		$domain = defined( 'COOKIE_DOMAIN' ) && is_string( COOKIE_DOMAIN ) ? COOKIE_DOMAIN : '';
 		setcookie(
 			$name,
@@ -1278,6 +1285,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	 * @return string
 	 */
 	private function base64url_encode( $bytes ) {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- PKCE requires base64url encoding of the code verifier and challenge.
 		return rtrim( strtr( base64_encode( $bytes ), '+/', '-_' ), '=' );
 	}
 
