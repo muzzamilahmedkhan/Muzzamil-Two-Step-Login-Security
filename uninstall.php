@@ -20,21 +20,21 @@ delete_option( 'muzzamil_two_step_oauth_clients' );
 // Per-user two-step metadata: encrypted TOTP secret, pending enrollment,
 // last-used TOTP step, recovery code hashes, and social provider subjects.
 // Includes the legacy "two_factor_by_z" key prefix used by earlier releases.
-$usermeta_prefixes = array(
+$muzzamil_two_step_usermeta_prefixes = array(
 	'_muzzamil_two_step_',
 	'_two_factor_by_z_',
 );
 
-foreach ( $usermeta_prefixes as $prefix ) {
-	$pattern = $wpdb->esc_like( $prefix ) . '%';
+foreach ( $muzzamil_two_step_usermeta_prefixes as $muzzamil_two_step_prefix ) {
+	$muzzamil_two_step_pattern = $wpdb->esc_like( $muzzamil_two_step_prefix ) . '%';
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup must remove every user's meta rows; no API exists for wildcard meta_key deletion.
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $pattern ) );
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE %s", $muzzamil_two_step_pattern ) );
 }
 
 // Transients: activation redirect, OAuth state, rate-limit counters, and
 // one-time notice/recovery flashes. Transient rows live in wp_options with
 // an "_transient_" / "_transient_timeout_" prefix.
-$transient_prefixes = array(
+$muzzamil_two_step_transient_prefixes = array(
 	'muzzamil_two_step_',
 	'two_factor_by_z_',
 	'zfa_attempt_',
@@ -42,15 +42,15 @@ $transient_prefixes = array(
 	'_muzzamil_two_step_activation_redirect',
 );
 
-foreach ( $transient_prefixes as $prefix ) {
-	$pattern         = $wpdb->esc_like( '_transient_' . $prefix ) . '%';
-	$timeout_pattern = $wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%';
+foreach ( $muzzamil_two_step_transient_prefixes as $muzzamil_two_step_prefix ) {
+	$muzzamil_two_step_pattern        = $wpdb->esc_like( '_transient_' . $muzzamil_two_step_prefix ) . '%';
+	$muzzamil_two_step_timeout_prefix = $wpdb->esc_like( '_transient_timeout_' . $muzzamil_two_step_prefix ) . '%';
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Wildcard transient cleanup has no core API.
 	$wpdb->query(
 		$wpdb->prepare(
 			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-			$pattern,
-			$timeout_pattern
+			$muzzamil_two_step_pattern,
+			$muzzamil_two_step_timeout_prefix
 		)
 	);
 }

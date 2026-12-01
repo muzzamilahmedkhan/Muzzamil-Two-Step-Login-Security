@@ -18,6 +18,12 @@
 		</exclude>
 	</rule>
 
+	<rule ref="WordPress-Extra">
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName">
+			<include-pattern>muzzamil-two-step-login-security\.php$</include-pattern>
+		</exclude>
+	</rule>
+
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
