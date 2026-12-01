@@ -693,12 +693,14 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			$this->complete_account_link( $provider, $subject, (int) $flow['user_id'] );
 			set_transient( Muzzamil_Two_Step_Login_Security::SETUP_SUCCESS_FLASH_PREFIX . (int) $flow['user_id'], sanitize_key( $provider ), 2 * MINUTE_IN_SECONDS );
 			$this->render_oauth_result(
-				__( 'Provider account connected. Redirecting to complete verification...', 'muzzamil-two-step-login-security' ),
+				__( 'Provider account connected.', 'muzzamil-two-step-login-security' ),
 				add_query_arg(
 					'page',
 					Muzzamil_Two_Step_Login_Security::MENU_SLUG,
 					admin_url( 'admin.php' )
-				)
+				),
+				true,
+				isset( $flow['channel'] ) ? $flow['channel'] : ''
 			);
 		}
 
@@ -767,8 +769,10 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 		}
 		$redirect = wp_validate_redirect( $redirect, admin_url() );
 		$this->render_oauth_result(
-			__( 'Sign-in successful. This window will close.', 'muzzamil-two-step-login-security' ),
-			$redirect
+			__( 'Sign-in successful.', 'muzzamil-two-step-login-security' ),
+			$redirect,
+			true,
+			isset( $flow['channel'] ) ? $flow['channel'] : ''
 		);
 	}
 
@@ -927,11 +931,22 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			$this->redirect_to_login_error( 'failed' );
 		}
 
+		$channel = '';
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- UI routing token only; OAuth security is enforced by state, browser-bound cookie, and PKCE.
+		if ( isset( $_REQUEST['zfa_ch'] ) && is_string( $_REQUEST['zfa_ch'] ) ) {
+			$candidate = sanitize_text_field( wp_unslash( $_REQUEST['zfa_ch'] ) );
+			if ( preg_match( '/^[a-f0-9]{32}$/', $candidate ) ) {
+				$channel = $candidate;
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
 		$flow = array(
 			'provider'      => $provider,
 			'mode'          => $mode,
 			'user_id'       => (int) $user_id,
 			'code_verifier' => $verifier,
+			'channel'       => $channel,
 		);
 		set_transient( $this->state_transient_key( $state ), $flow, 10 * MINUTE_IN_SECONDS );
 		if ( ! $this->set_state_cookie( $state ) ) {
@@ -1292,26 +1307,47 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 	/**
 	 * Render the safe local result page used to close an OAuth popup.
 	 *
-	 * @param string $message User-facing result.
+	 * @param string $message     User-facing result.
 	 * @param string $destination Local WordPress URL.
+	 * @param bool   $success     Whether the OAuth flow succeeded.
+	 * @param string $channel     Optional opener-tab channel token.
 	 */
-	private function render_oauth_result( $message, $destination ) {
+	private function render_oauth_result( $message, $destination, $success = false, $channel = '' ) {
 		nocache_headers();
 		status_header( 200 );
 		header( 'Content-Type: text/html; charset=UTF-8' );
 		$destination = wp_validate_redirect( esc_url_raw( $destination ), admin_url() );
+		$channel     = preg_match( '/^[a-f0-9]{32}$/', (string) $channel ) ? $channel : '';
+
+		$title = $success
+			? __( 'Congratulations!', 'muzzamil-two-step-login-security' )
+			: __( 'Sign-in did not complete', 'muzzamil-two-step-login-security' );
 
 		wp_register_script( 'muzzamil-oauth-popup-close', false, array(), MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION, true );
 		wp_enqueue_script( 'muzzamil-oauth-popup-close' );
 		$script = sprintf(
-			'var target = %s; if ( window.opener && ! window.opener.closed ) { window.opener.location.href = target; window.close(); } else { window.location.href = target; }',
-			wp_json_encode( $destination )
+			'var target=%s,channel=%s,success=%s,isPopup=(window.name===%s);'
+			. 'function notify(){if(channel&&window.BroadcastChannel){try{var c=new BroadcastChannel("muzzamil_two_step_oauth");c.postMessage({channel:channel,destination:target,success:success});c.close();}catch(e){}}if(window.opener&&!window.opener.closed){try{window.opener.location.href=target;}catch(e){}}}'
+			. 'function finish(){try{window.close();}catch(e){}setTimeout(function(){if(!window.closed){window.location.href=target;}},400);}'
+			. 'if(isPopup){notify();var left=%d,el=document.getElementById("zfa-countdown");var t=setInterval(function(){left--;if(el){el.textContent=left>0?left:"";}if(left<=0){clearInterval(t);finish();}},1000);}else if(window.opener&&!window.opener.closed){notify();finish();}else{window.location.href=target;}',
+			wp_json_encode( $destination ),
+			wp_json_encode( $channel ),
+			$success ? 'true' : 'false',
+			wp_json_encode( 'two-factor-by-z-social-login' ),
+			$success ? 3 : 2
 		);
 		wp_add_inline_script( 'muzzamil-oauth-popup-close', $script );
 
 		echo '<!doctype html><html><head><meta charset="UTF-8">';
-		echo '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html__( 'Social sign-in', 'muzzamil-two-step-login-security' ) . '</title></head>';
-		echo '<body><main><p>' . esc_html( $message ) . '</p><p><a href="' . esc_url( $destination ) . '">' . esc_html__( 'Continue', 'muzzamil-two-step-login-security' ) . '</a></p>';
+		echo '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html( $title ) . '</title>';
+		echo '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#1d2b53,#2b3a8f 55%,#4a3aff);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}main{background:#fff;border-radius:16px;padding:40px 44px;max-width:400px;width:90%;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.3);}h1{margin:0 0 10px;font-size:24px;color:#1d2327;}p{margin:0 0 18px;color:#50575e;font-size:15px;line-height:1.6;}.icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;font-weight:700;}.icon.ok{background:linear-gradient(135deg,#00a32a,#008a20);}.icon.err{background:linear-gradient(135deg,#d63638,#b32d2e);}.count{display:inline-block;min-width:30px;height:30px;line-height:30px;border-radius:50%;background:#4a3aff;color:#fff;font-weight:700;margin-left:6px;vertical-align:middle;}a{color:#4a3aff;}</style>';
+		echo '</head><body><main>';
+		echo '<div class="icon ' . ( $success ? 'ok' : 'err' ) . '">' . ( $success ? '&#10003;' : '!' ) . '</div>';
+		echo '<h1>' . esc_html( $title ) . '</h1>';
+		echo '<p>' . esc_html( $message ) . '</p>';
+		echo '<p>' . esc_html( $success ? __( 'Redirecting in', 'muzzamil-two-step-login-security' ) : __( 'Closing in', 'muzzamil-two-step-login-security' ) )
+		. ' <span class="count" id="zfa-countdown">' . ( $success ? '3' : '2' ) . '</span></p>';
+		echo '<noscript><p><a href="' . esc_url( $destination ) . '">' . esc_html__( 'Continue', 'muzzamil-two-step-login-security' ) . '</a></p></noscript>';
 		wp_print_scripts( 'muzzamil-oauth-popup-close' );
 		echo '</main></body></html>';
 		exit;

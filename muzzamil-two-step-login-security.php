@@ -364,7 +364,7 @@ final class Muzzamil_Two_Step_Login_Security {
 				admin_url( 'admin-post.php?action=muzzamil_two_step_oauth_setup_start&provider=' . rawurlencode( $provider_key ) ),
 				'muzzamil_two_step_setup'
 			);
-			echo '<a href="' . esc_url( $setup_url ) . '" class="two-factor-by-z-btn two-factor-by-z-btn--' . esc_attr( $provider_key ) . '">';
+			echo '<a href="' . esc_url( $setup_url ) . '" class="two-factor-by-z-btn two-factor-by-z-btn--' . esc_attr( $provider_key ) . '" data-two-factor-by-z-oauth>';
 			echo '<span class="two-factor-by-z-btn__mark">' . esc_html( $mark ) . '</span>';
 			echo '<span class="two-factor-by-z-btn__label">' . esc_html( $label ) . '</span>';
 			echo '</a>';
