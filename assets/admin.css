@@ -4,8 +4,8 @@
 
 .two-factor-by-z {
 	position: relative;
-	max-width: 980px;
-	margin-right: 20px;
+	max-width: none;
+	width: 100%;
 }
 
 .two-factor-by-z > .description {
@@ -73,7 +73,7 @@
 	margin: 0;
 	font-size: 14px;
 	line-height: 1.5;
-	color: rgba(255, 255, 255, 0.85);
+	color: #fff;
 }
 
 .two-factor-by-z-hero__credit {
@@ -83,7 +83,7 @@
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
-	color: rgba(255, 255, 255, 0.55);
+	color: #fff;
 	text-transform: uppercase;
 }
 
@@ -499,6 +499,60 @@
 
 .two-factor-by-z__social-form {
 	margin-top: 10px;
+}
+
+/* OAuth provider cards */
+.two-factor-by-z__oauth-provider {
+	border-left: 4px solid #c3c4c7;
+}
+
+.two-factor-by-z__oauth-provider--google {
+	border-left-color: #4285f4;
+}
+
+.two-factor-by-z__oauth-provider--microsoft {
+	border-left-color: #00a4ef;
+}
+
+.two-factor-by-z__oauth-provider--facebook {
+	border-left-color: #1877f2;
+}
+
+.two-factor-by-z__credentials-link {
+	margin: 10px 0;
+}
+
+.two-factor-by-z__credentials-link a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 14px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #f6f7f7;
+	color: #2b3a8f !important;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.two-factor-by-z__credentials-link a::after {
+	content: "↗";
+	font-size: 14px;
+}
+
+.two-factor-by-z__credentials-link a:hover {
+	border-color: #4a3aff;
+	background: #f0edff;
+	color: #4a3aff !important;
+}
+
+.two-factor-by-z__remove-provider {
+	padding: 10px 12px;
+	border: 1px dashed #d63638;
+	border-radius: 8px;
+	background: #fff5f5;
 }
 
 /* --------------------------------------------------------------------------

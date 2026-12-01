@@ -149,13 +149,13 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			self::ADMIN_MENU_SLUG,
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/social-login.css',
 			array(),
-			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION
+			(string) filemtime( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR . 'assets/social-login.css' )
 		);
 		wp_enqueue_script(
 			self::ADMIN_MENU_SLUG,
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/social-login.js',
 			array(),
-			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION,
+			(string) filemtime( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR . 'assets/social-login.js' ),
 			true
 		);
 
@@ -397,7 +397,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			$status    = $ready ? __( 'Enabled', 'muzzamil-two-step-login-security' ) : __( 'Not enabled', 'muzzamil-two-step-login-security' );
 			$callback  = $this->callback_url( $provider );
 
-			echo '<section class="two-factor-by-z__panel two-factor-by-z__oauth-provider">';
+			echo '<section class="two-factor-by-z__panel two-factor-by-z__oauth-provider two-factor-by-z__oauth-provider--' . esc_attr( $provider ) . '">';
 			$status_class = $ready ? ' two-factor-by-z__oauth-status--enabled' : '';
 			echo '<h2><span class="two-factor-by-z__provider-mark two-factor-by-z__provider-mark--' . esc_attr( $provider ) . '">' . esc_html( $this->provider_mark( $provider ) ) . '</span>' . esc_html( $details['label'] ) . ' <span class="two-factor-by-z__oauth-status' . esc_attr( $status_class ) . '">' . esc_html( $status ) . '</span></h2>';
 			echo '<p><label for="two-factor-by-z-' . esc_attr( $provider ) . '-client-id"><strong>' . esc_html__( 'Client ID', 'muzzamil-two-step-login-security' ) . '</strong></label><br>';
@@ -405,7 +405,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			echo '<p><label for="two-factor-by-z-' . esc_attr( $provider ) . '-client-secret"><strong>' . esc_html__( 'Client secret', 'muzzamil-two-step-login-security' ) . '</strong></label><br>';
 			echo '<input class="regular-text" type="password" id="two-factor-by-z-' . esc_attr( $provider ) . '-client-secret" name="zfa_oauth[' . esc_attr( $provider ) . '][client_secret]" value="" autocomplete="new-password">';
 			echo '<span class="description">' . esc_html__( 'Leave blank to keep the saved secret.', 'muzzamil-two-step-login-security' ) . '</span></p>';
-			echo '<p class="description">';
+			echo '<p class="two-factor-by-z__credentials-link">';
 			/* translators: %s: Provider console name */
 			$credentials_label = __( 'Need credentials? Open the %s developer console to create an OAuth app and copy the Client ID and Client Secret.', 'muzzamil-two-step-login-security' );
 			$credentials_text  = sprintf( $credentials_label, $details['label'] );
@@ -416,7 +416,7 @@ final class Muzzamil_Two_Step_Login_Security_Social_Login {
 			);
 			echo '</p>';
 			echo '<p><strong>' . esc_html__( 'Authorized redirect URI', 'muzzamil-two-step-login-security' ) . '</strong><br><code class="two-factor-by-z__callback">' . esc_html( $callback ) . '</code></p>';
-			echo '<p><label><input type="checkbox" name="zfa_remove[' . esc_attr( $provider ) . ']" value="1"> ' . esc_html__( 'Remove this provider’s credentials', 'muzzamil-two-step-login-security' ) . '</label></p>';
+			echo '<p class="two-factor-by-z__remove-provider"><label><input type="checkbox" name="zfa_remove[' . esc_attr( $provider ) . ']" value="1"> ' . esc_html__( 'Remove this provider’s credentials', 'muzzamil-two-step-login-security' ) . '</label></p>';
 			echo '</section>';
 		}
 

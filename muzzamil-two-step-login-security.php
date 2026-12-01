@@ -161,7 +161,7 @@ final class Muzzamil_Two_Step_Login_Security {
 			'muzzamil-two-step-admin',
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/admin.css',
 			array(),
-			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION
+			(string) filemtime( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR . 'assets/admin.css' )
 		);
 
 		$setup_deps = array();
@@ -179,7 +179,7 @@ final class Muzzamil_Two_Step_Login_Security {
 			'muzzamil-two-step-setup',
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/setup.js',
 			$setup_deps,
-			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION,
+			(string) filemtime( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR . 'assets/setup.js' ),
 			true
 		);
 	}
