@@ -152,8 +152,7 @@ final class Muzzamil_Two_Step_Login_Security {
 	 */
 	public function enqueue_admin_assets( $hook ) {
 		$account_page = 'toplevel_page_' . self::MENU_SLUG;
-		$social_page  = self::MENU_SLUG . '_page_muzzamil-two-step-social-login';
-		if ( ! in_array( $hook, array( $account_page, $social_page ), true ) ) {
+		if ( $account_page !== $hook ) {
 			return;
 		}
 
@@ -164,21 +163,17 @@ final class Muzzamil_Two_Step_Login_Security {
 			(string) filemtime( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR . 'assets/admin.css' )
 		);
 
-		$setup_deps = array();
-		if ( $account_page === $hook ) {
-			wp_enqueue_script(
-				'muzzamil-two-step-qrcode',
-				MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/qrcode-generator.js',
-				array(),
-				'1.4.4',
-				true
-			);
-			$setup_deps[] = 'muzzamil-two-step-qrcode';
-		}
+		wp_enqueue_script(
+			'muzzamil-two-step-qrcode',
+			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/qrcode-generator.js',
+			array(),
+			'1.4.4',
+			true
+		);
 		wp_enqueue_script(
 			'muzzamil-two-step-setup',
 			MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL . 'assets/setup.js',
-			$setup_deps,
+			array( 'muzzamil-two-step-qrcode' ),
 			(string) filemtime( MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR . 'assets/setup.js' ),
 			true
 		);
