@@ -1,0 +1,18 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dependencies (if any are added later)
+node_modules/
+vendor/
+
+# Archives — the release zip is built separately
+*.zip

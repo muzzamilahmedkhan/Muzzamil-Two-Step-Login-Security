@@ -1,0 +1,86 @@
+#login .two-factor-by-z-social-login {
+	margin: 20px 0;
+}
+
+#login .two-factor-by-z-social-login__divider {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 18px 0 14px;
+	color: #646970;
+	text-align: center;
+}
+
+#login .two-factor-by-z-social-login__divider::before,
+#login .two-factor-by-z-social-login__divider::after {
+	height: 1px;
+	flex: 1;
+	background: #dcdcde;
+	content: "";
+}
+
+#login .two-factor-by-z-social-login__button {
+	display: flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	box-sizing: border-box;
+	margin: 9px 0;
+	padding: 8px 14px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: center;
+	text-decoration: none;
+	transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+#login .two-factor-by-z-social-login__button:hover {
+	border-color: #2271b1;
+	background: #f6f7f7;
+	color: #135e96;
+}
+
+#login .two-factor-by-z-social-login__button:focus {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 2px #2271b1;
+	color: #135e96;
+	outline: 2px solid transparent;
+}
+
+#login .two-factor-by-z-social-login__mark {
+	display: inline-grid;
+	width: 24px;
+	height: 24px;
+	flex: 0 0 24px;
+	place-items: center;
+	border-radius: 50%;
+	background: #f0f0f1;
+	color: #1d2327;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+#login .two-factor-by-z-social-login__button--google .two-factor-by-z-social-login__mark {
+	color: #4285f4;
+}
+
+#login .two-factor-by-z-social-login__button--microsoft .two-factor-by-z-social-login__mark {
+	color: #5e5e5e;
+}
+
+#login .two-factor-by-z-social-login__button--facebook .two-factor-by-z-social-login__mark {
+	color: #1877f2;
+}
+
+#login .two-factor-by-z-social-login__note {
+	margin: 12px 0 0;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.5;
+}
