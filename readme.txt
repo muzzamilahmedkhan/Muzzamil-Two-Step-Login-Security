@@ -3,7 +3,7 @@ Contributors:      muzzamilahmedkhan
 Tags:              two-step, 2fa, login-security, authentication, totp
 Requires at least: 6.0
 Tested up to:      7.1
-Stable tag:        1.1.0
+Stable tag:        1.1.1
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -132,6 +132,11 @@ Yes, completely free and open source under the GPL-2.0-or-later license. There a
 
 == Changelog ==
 
+= 1.1.1 =
+* Update plugin banner and directory assets for the WordPress.org listing.
+* Minor stability and compatibility fixes.
+* No changes to stored settings or enrolled accounts; safe to update in place.
+
 = 1.1.0 =
 * Rebranded to Muzzamil Two-Step Login Security with updated slug.
 * Add comprehensive External Services documentation in readme for Google, Microsoft, and Meta OAuth.
@@ -144,8 +149,8 @@ Yes, completely free and open source under the GPL-2.0-or-later license. There a
 
 == Upgrade Notice ==
 
-= 1.1.0 =
-Enhanced compliance release with improved script enqueuing, complete OAuth external service disclosure, and streamlined settings.
+= 1.1.1 =
+Minor maintenance release with updated directory assets. No configuration changes required.
 
 == Privacy Policy ==
 

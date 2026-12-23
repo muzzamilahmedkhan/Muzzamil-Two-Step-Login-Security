@@ -3,7 +3,7 @@
  * Plugin Name: Muzzamil Two-Step Login Security
  * Plugin URI:  https://wordpress.org/plugins/muzzamil-two-step-login-security/
  * Description: Protect every WordPress account with two-step login security — scan a QR code with any TOTP app, or set up automatically with Google, Microsoft, or Facebook in one click.
- * Version:     1.1.0
+ * Version:     1.1.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author:      Muzzamil Ahmed Khan
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION', '1.1.0' );
+define( 'MUZZAMIL_TWO_STEP_LOGIN_SECURITY_VERSION', '1.1.1' );
 define( 'MUZZAMIL_TWO_STEP_LOGIN_SECURITY_FILE', __FILE__ );
 define( 'MUZZAMIL_TWO_STEP_LOGIN_SECURITY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MUZZAMIL_TWO_STEP_LOGIN_SECURITY_URL', plugin_dir_url( __FILE__ ) );
